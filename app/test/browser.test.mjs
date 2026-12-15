@@ -564,12 +564,12 @@ test("a right-click inside a frame saves the words that were clicked", async () 
 
 const drag = async (box, held) => {
   const y = box.y + box.height / 2;
-  if (held) await page.keyboard.down("Meta");
+  if (held) await page.keyboard.down("ControlOrMeta");
   await page.mouse.move(box.x + 1, y);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width - 1, y, { steps: 8 });
   await page.mouse.up();
-  if (held) await page.keyboard.up("Meta");
+  if (held) await page.keyboard.up("ControlOrMeta");
   await wait(800);
 };
 const saved = async (words) => (await notes()).some((n) => n.text.includes(words));
@@ -579,9 +579,9 @@ test("highlighting without Command saves nothing, and a Command click does not e
   const total = (await notes()).length;
   const box = await page.locator("#p").boundingBox();
   await drag(box, false);
-  await page.keyboard.down("Meta");
+  await page.keyboard.down("ControlOrMeta");
   await page.mouse.click(600, 600);
-  await page.keyboard.up("Meta");
+  await page.keyboard.up("ControlOrMeta");
   await wait(500);
   assert.equal((await notes()).length, total);
 });
@@ -596,10 +596,10 @@ test("copying with Command C before letting go of the mouse saves nothing", asyn
   await page.mouse.move(box.x + 1, y);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width - 1, y, { steps: 5 });
-  await page.keyboard.down("Meta");
+  await page.keyboard.down("ControlOrMeta");
   await page.keyboard.press("c");
   await page.mouse.up();
-  await page.keyboard.up("Meta");
+  await page.keyboard.up("ControlOrMeta");
   await wait(900);
   assert.equal(await page.evaluate(() => String(getSelection()).includes("command key")), true);
   assert.equal((await notes()).length, before);
@@ -682,7 +682,7 @@ test("holding Command over a password saves nothing", async () => {
   assert.equal((await notes()).length, total);
 });
 
-const command = async (work) => { await page.keyboard.down("Meta"); await work(); await page.keyboard.up("Meta"); await wait(900); };
+const command = async (work) => { await page.keyboard.down("ControlOrMeta"); await work(); await page.keyboard.up("ControlOrMeta"); await wait(900); };
 
 test("a Command triple click saves the sentence once", async () => {
   await go("/hold");
@@ -796,7 +796,7 @@ test("a site's colour and paper can be changed from the window", async () => {
 test("select all and delete work from the keyboard and the buttons", async () => {
   await openWindow();
   const before = await notes();
-  await page.keyboard.press("Meta+a");
+  await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("Backspace");
   await wait(600);
   assert.equal((await notes()).length, 0);
@@ -812,7 +812,7 @@ test("words can be edited in the window", async () => {
   await openWindow();
   const words = page.locator("#notes .words").first();
   await words.click();
-  await page.keyboard.press("Meta+a");
+  await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("rewritten in the window");
   await wait(900);
   assert.ok((await notes()).some((n) => n.text === "rewritten in the window"));
@@ -989,10 +989,10 @@ test("setup and settings read well in a browser and fit a narrow window", async 
 test("holding Command and double-clicking a blank spot opens an empty note, and nowhere else", async () => {
   const writing = () => page.evaluate(() => Boolean(document.querySelector("learn-notes")));
   const twice = async (x, y) => {
-    await page.keyboard.down("Meta");
+    await page.keyboard.down("ControlOrMeta");
     await page.mouse.click(x, y);
     await page.mouse.click(x, y, { clickCount: 2 });
-    await page.keyboard.up("Meta");
+    await page.keyboard.up("ControlOrMeta");
     await wait(900);
   };
   await go("/blank");
@@ -1033,13 +1033,13 @@ test("holding Command, a highlight that starts on a link is saved and the link s
   const box = await page.locator("#a").boundingBox();
   const y = box.y + box.height / 2;
   const pages = context.pages().length;
-  await page.keyboard.down("Meta");
+  await page.keyboard.down("ControlOrMeta");
   await page.mouse.move(box.x + 1, y);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, y, { steps: 5 });
   await page.mouse.move(box.x + box.width - 1, y, { steps: 5 });
   await page.mouse.up();
-  await page.keyboard.up("Meta");
+  await page.keyboard.up("ControlOrMeta");
   await wait(1200);
   assert.ok((await notes()).some((n) => n.url === `${origin}/links` && n.text.includes("inside a link")));
   assert.equal(page.url(), `${origin}/links`);
@@ -1047,7 +1047,7 @@ test("holding Command, a highlight that starts on a link is saved and the link s
   assert.equal(await page.evaluate(() => Boolean(window.clicked)), false);
   await page.evaluate(() => getSelection().removeAllRanges());
   const opened = context.waitForEvent("page", { timeout: 5000 });
-  await page.locator("#a").click({ modifiers: ["Meta"] });
+  await page.locator("#a").click({ modifiers: ["ControlOrMeta"] });
   await (await opened).close();
   assert.equal(await page.evaluate(() => Boolean(window.clicked)), true);
 });
@@ -1073,7 +1073,7 @@ test("old notes look faded in the Margin window, show in full under the pointer,
     const before = touched();
     await sheet("old").hover();
     await settles("old", 1);
-    await sheet("old").click({ modifiers: ["Meta"], position: { x: 8, y: 100 } });
+    await sheet("old").click({ modifiers: ["ControlOrMeta"], position: { x: 8, y: 100 } });
     await page.getByRole("button", { name: "Cancel" }).click();
     await page.mouse.move(0, 0);
     await settles("old", 0.75);

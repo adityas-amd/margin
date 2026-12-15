@@ -13,7 +13,7 @@ const open = async () => { app = await start({ data }); api = client(app.address
 const file = () => join(data, "notes.json");
 const stored = () => JSON.parse(readFileSync(file(), "utf8"));
 const bin = () => join(data, "Trash");
-const papers = JSON.parse(/ {2}families: (.*),\n/.exec(types())[1]).flatMap(([, list]) => list.map(([slug]) => slug));
+const papers = JSON.parse(/ {2}families: (.*),\r?\n/.exec(types())[1]).flatMap(([, list]) => list.map(([slug]) => slug));
 
 beforeEach(async () => {
   data = folder();
